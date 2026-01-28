@@ -1,0 +1,67 @@
+FUNCIONAMIENTO DEL CHATBOT (AJAX Y PHP)
+=======================================
+
+1. ESTRUCTURA GENERAL
+---------------------
+El sistema se divide en dos partes principales:
+   A. Frontend (index.php): La interfaz visual con la que interactúa el usuario.
+   B. Backend (process_chat.php): El "cerebro" invisible que procesa los datos.
+
+La comunicación entre ambos se realiza mediante AJAX (JavaScript asíncrono), lo que evita que la página parpadee o se recargue cada vez que envías un mensaje.
+
+
+2. ANÁLISIS DE index.php
+------------------------
+Este archivo tiene tres responsabilidades clave:
+
+A. Gestión de Sesión (PHP):
+   - Al inicio (`session_start()`), recupera el historial de la conversación.
+   - Si existen mensajes guardados en `$_SESSION['txataren_mezuak']`, los imprime en el HTML dentro del div `.messages-area` antes de que la página termine de cargar. Si no, muestra el saludo inicial.
+
+B. Interfaz Visual (HTML/CSS):
+   - Estructura la página con un encabezado, un área de mensajes y un formulario de entrada.
+   - Usa CSS para diferenciar los mensajes:
+     * Clase .user: Alineado a la derecha, fondo azul.
+     * Clase .assistant: Alineado a la izquierda, fondo gris.
+   - El scroll se gestiona para que siempre muestre el último mensaje.
+
+C. Lógica del Cliente (JavaScript):
+   - Es la parte más importante para la experiencia de usuario fluida.
+   - Captura el evento 'submit' del formulario.
+   - Utiliza `e.preventDefault()`: Esto es crucial, ya que detiene el comportamiento normal del formulario (que recargaría la página).
+
+
+3. CÓMO INTERACTÚA CON process_chat.php (FLUJO DE DATOS)
+--------------------------------------------------------
+Cuando el usuario escribe un mensaje y pulsa "Bidali", ocurre la siguiente secuencia:
+
+   PASO 1 (Frontend - Visual):
+   - JavaScript detecta el clic.
+   - "Dibuja" inmediatamente el mensaje del usuario en la pantalla (`addMessage()`) para que parezca instantáneo.
+   - Bloquea el botón y el input para evitar doble envío.
+
+   PASO 2 (Envío - AJAX):
+   - La función `fetch('process_chat.php', ...)` envía una petición "silenciosa" al servidor.
+   - Envía los datos en formato JSON (`JSON.stringify`) mediante el método POST.
+
+   PASO 3 (Backend - process_chat.php - Invisible):
+   - Este archivo recibe el JSON.
+   - Guarda el mensaje del usuario en la sesión de PHP.
+   - Envía el mensaje a la API de Inteligencia Artificial (OpenAI).
+   - Recibe la respuesta de la IA.
+   - Guarda la respuesta de la IA en la sesión de PHP.
+   - Finalmente, devuelve un objeto JSON al frontend. Ejemplo:
+     { "success": true, "reply": "El transistor se inventó en 1947..." }
+
+   PASO 4 (Recepción - Frontend):
+   - JavaScript recibe la respuesta JSON.
+   - Extrae el texto de la respuesta (`data.reply`).
+   - Crea una nueva burbuja de chat (clase .assistant) y la inserta en el HTML.
+   - Desbloquea el botón y limpia el input.
+
+
+4. VENTAJAS DE ESTE MÉTODO
+--------------------------
+1. Velocidad: Solo se transmiten los datos del mensaje, no todo el HTML de la página.
+2. Persistencia visual: El usuario no pierde su posición de scroll ni ve parpadeos blancos en la pantalla.
+3. Experiencia moderna: Se siente como una aplicación nativa (como WhatsApp) y no como una página web antigua.
